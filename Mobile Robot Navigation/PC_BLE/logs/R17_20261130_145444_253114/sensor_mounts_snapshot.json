@@ -1,0 +1,19 @@
+{
+  "calibrated": true,
+  "note": "Th\u00f4ng s\u1ed1 l\u1eafp ToF \u0111\u00e3 \u0111o, c\u00f9ng gi\u00e1 tr\u1ecb v\u1edbi continuous_course_config.h.",
+  "left": {
+    "forward_mm": 45,
+    "left_mm": 30,
+    "angle_deg": 31
+  },
+  "front": {
+    "forward_mm": 55,
+    "left_mm": 0,
+    "angle_deg": 0
+  },
+  "right": {
+    "forward_mm": 45,
+    "left_mm": -30,
+    "angle_deg": -31
+  }
+}

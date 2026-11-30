@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>R17 · Robot Mission Monitor</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark">R</span><div><div class="eyebrow">ROBOTICS · STM32</div><h1>Mission Monitor <span class="version">R17</span></h1></div></div>
+  <div class="header-status"><span class="tag">READ ONLY</span><span id="connection" class="connection waiting"><i></i> CHỜ DỮ LIỆU</span></div>
+</header>
+<main>
+  <div class="notice" id="notice">Đang kết nối máy chủ giám sát. Không có lệnh điều khiển gửi xuống xe.</div>
+  <section class="metrics">
+    <article><span>TIẾN ĐỘ TUYẾN</span><strong id="progress">— <small>/ 8</small></strong><div class="progress-bar"><b id="progressFill"></b></div><p id="segmentText">Chưa nhận trạng thái</p></article>
+    <article><span>THỜI GIAN CHẠY</span><strong id="elapsed">—<small>s</small></strong><p id="uptime">MCU: —</p></article>
+    <article><span>VỊ TRÍ ƯỚC LƯỢNG</span><strong id="position" class="small-number">—</strong><p id="heading">Góc hướng: —</p></article>
+    <article><span>ĐIỀU KHIỂN</span><strong id="routeState" class="small-number">—</strong><p id="motionState">FSM: —</p></article>
+  </section>
+  <section class="workspace">
+    <article class="card map-card">
+      <div class="card-title"><div><span class="eyebrow">01 / ARENA</span><h2>Bản đồ và quỹ đạo</h2><p id="mapSubtitle">Hệ tọa độ sân · mm</p></div><span class="pill" id="mapBadge">BẢN ĐỒ TĨNH</span></div>
+      <div class="layers" aria-label="Hiển thị lớp bản đồ">
+        <label><input type="checkbox" data-layer="grid" checked> Lưới</label>
+        <label><input type="checkbox" data-layer="clearance"> Ô bị chặn của A*</label>
+        <label><input type="checkbox" data-layer="plan" checked> Tuyến danh định</label>
+        <label><input type="checkbox" data-layer="trail" checked> Quỹ đạo</label>
+        <label><input type="checkbox" data-layer="rays" checked> Tia ToF</label>
+        <label><input type="checkbox" data-layer="points" checked> Điểm đo</label>
+        <label><input type="checkbox" data-layer="events" checked> Sự kiện</label>
+      </div>
+      <div class="map-wrap"><canvas id="mapCanvas" role="img" aria-label="Bản đồ robot, vật cản và vị trí ước lượng"></canvas></div>
+      <div class="legend">
+        <span><i class="swatch obstacle"></i> Vật cản cố định</span>
+        <span><i class="swatch excluded"></i> Vùng cấm</span>
+        <span><i class="swatch nominal"></i> Đường A* danh định</span>
+        <span><i class="swatch actual"></i> Odom ước lượng</span>
+        <span><i class="swatch point"></i> Điểm đo ToF</span>
+        <span><i class="swatch robot"></i> Xe + hướng</span><span style="color:#9d2946">● Nghi vấn tiếp xúc / sát vật</span><span style="color:#4963b6">◆ Phục hồi IMU</span>
+      </div>
+      <div class="map-note" id="mapNote">Bản đồ tĩnh là dữ liệu tham chiếu; điểm đo chỉ là ước lượng, không thay đổi đường chạy.</div>
+    </article>
+    <aside class="side">
+      <article class="card sensor-card">
+        <div class="card-title"><div><span class="eyebrow">02 / RANGE</span><h2>Cảm biến khoảng cách</h2></div><span class="pill" id="navState">—</span></div>
+        <div id="sensors">
+          <div class="sensor-row" data-side="left"><div class="sensor-icon left">L</div><div><b>ToF trái</b><small class="sensor-meta">—</small></div><strong class="sensor-value">—</strong></div>
+          <div class="sensor-row" data-side="front"><div class="sensor-icon front">F</div><div><b>ToF trước</b><small class="sensor-meta">—</small></div><strong class="sensor-value">—</strong></div>
+          <div class="sensor-row" data-side="right"><div class="sensor-icon right">R</div><div><b>ToF phải</b><small class="sensor-meta">—</small></div><strong class="sensor-value">—</strong></div>
+        </div>
+        <div class="footnote" id="sensorNote">Chưa hiệu chuẩn vị trí lắp cảm biến; tia đo quy chiếu tâm xe.</div>
+      </article>
+      <article class="card drive-card">
+        <div class="card-title"><div><span class="eyebrow">03 / DRIVE</span><h2>Truyền động</h2></div><span id="cruise" class="pill">— RPM</span></div>
+        <table class="drive-table"><thead><tr><th>Thông số</th><th>Trái</th><th>Phải</th></tr></thead><tbody>
+          <tr><td>RPM thực</td><td id="rpmL">—</td><td id="rpmR">—</td></tr>
+          <tr><td>RPM đặt</td><td id="targetL">—</td><td id="targetR">—</td></tr>
+          <tr><td>PWM (‰)</td><td id="pwmL">—</td><td id="pwmR">—</td></tr>
+          <tr><td>Encoder (tick)</td><td id="tickL">—</td><td id="tickR">—</td></tr>
+        </tbody></table>
+        <div class="subline" id="motionProgress">Chuyển động: —</div>
+      </article>
+      <article class="card health-card">
+        <div class="card-title"><div><span class="eyebrow">04 / HEALTH</span><h2>Trạng thái và lỗi</h2></div><span class="pill" id="sensorState">—</span></div>
+        <div class="kv"><span>Gyro / tuổi dữ liệu</span><b id="gyro">—</b><span>I2C / lỗi tích lũy</span><b id="i2c">—</b><span>HOLD / RESUME</span><b id="holdResume">—</b><span>Chất lượng hướng</span><b id="quality">—</b></div>
+        <div class="detail"><strong id="dynamicState">Chưa nhận dữ liệu R17</strong><p id="navTrace">—</p><p id="dynamicLeg">Chưa có chặng mới</p><small>Hồng: điểm nghi ngờ và bao bảo thủ; tím: tuyến quan sát; xanh lục: tuyến đang thực thi.</small></div>
+        <div class="detail"><strong>R17 · ToF / IMU / Kalman</strong><p id="recoveryStatus">Chưa nhận gói</p><p id="fastStatus">—</p><p id="poseCorrection">—</p><p id="filterStatus">—</p><p id="trackingStatus">—</p></div>
+        <div id="detail" class="detail">Chưa nhận dữ liệu FSM</div>
+      </article>
+    </aside>
+  </section>
+  <section class="card route-card">
+    <div class="card-title"><div><span class="eyebrow">05 / WAYPOINTS</span><h2>Kết quả từng đoạn</h2><p>Danh định theo tọa độ map. Encoder và sai số vị trí đều là ước lượng; cần đo thực tế để hiệu chỉnh.</p></div><span id="runLabel" class="pill">RUN —</span></div>
+    <div class="table-scroll"><table class="route-table"><thead><tr><th>Đoạn</th><th>Danh định (mm)</th><th>Đặt (mm)</th><th>Encoder (mm)</th><th>Đặt − encoder (mm)</th><th>Lệch ngang cuối (mm)</th><th>Lệch điểm cuối (mm)</th><th>Hướng đặt (°)</th><th>Sai số quay (°)</th><th>Thời gian (s)</th><th>Trạng thái</th></tr></thead><tbody id="waypointRows"></tbody></table></div>
+  </section>
+  <section class="card route-card">
+    <div class="card-title"><div><span class="eyebrow">06 / DIAGNOSTICS</span><h2>Sự kiện và vị trí nghi vấn</h2><p>Chỉ là bằng chứng gián tiếp từ ToF, encoder và mô hình thân xe. Không xác nhận va chạm vật lý. Không tự thay thông số bù.</p></div></div>
+    <div class="table-scroll"><table class="route-table"><thead><tr><th>Thời điểm MCU (s)</th><th>Đoạn</th><th>Sự kiện</th><th>Pose (mm)</th><th>Khối gần nhất</th><th>Hở thân (mm, ước lượng)</th><th>Bằng chứng</th></tr></thead><tbody id="eventRows"></tbody></table></div>
+  </section>
+  <footer><span id="linkStats">RBT5 · chờ gói</span><span>Giám sát cục bộ · không gửi lệnh đến STM32 · R17</span></footer>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

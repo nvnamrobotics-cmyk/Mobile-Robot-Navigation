@@ -1,0 +1,27 @@
+#ifndef CONTINUOUS_COURSE_CONFIG_H
+#define CONTINUOUS_COURSE_CONFIG_H
+
+#ifndef ROBOT_CONTINUOUS_COURSE
+#define ROBOT_CONTINUOUS_COURSE 1U
+#endif
+
+#ifndef ROBOT_COURSE_ASTAR
+#define ROBOT_COURSE_ASTAR 1U
+#endif
+#define ROBOT_COURSE_SEGMENTS 6U
+#define ROBOT_COURSE_CRUISE_RPM 24.0f
+#define ROBOT_COURSE_GATE_RPM 15.0f
+#define ROBOT_COURSE_LOOKAHEAD_MM 42.0f
+
+/* Measured mm from axle midpoint to ToF optical center. Fore/left
+ * offsets are signed, angles positive counterclockwise. */
+#define ROBOT_COURSE_LEFT_FORWARD_MM 45.0f
+#define ROBOT_COURSE_LEFT_LEFT_MM 30.0f
+#define ROBOT_COURSE_FRONT_FORWARD_MM 55.0f
+#define ROBOT_COURSE_FRONT_LEFT_MM 0.0f
+#define ROBOT_COURSE_RIGHT_FORWARD_MM 45.0f
+#define ROBOT_COURSE_RIGHT_LEFT_MM (-30.0f)
+#define ROBOT_COURSE_LEFT_ANGLE_DEG 31.0f
+#define ROBOT_COURSE_FRONT_ANGLE_DEG 0.0f
+#define ROBOT_COURSE_RIGHT_ANGLE_DEG (-31.0f)
+#endif

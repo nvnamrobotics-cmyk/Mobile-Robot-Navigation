@@ -1,0 +1,33 @@
+{
+  "measured": false,
+  "reference_note": "R16.7: collect NEW raw W2 after turn-profile changes; actual pose/mounts must be measured on that run.",
+  "raw_w2": {
+    "x_mm": null,
+    "y_mm": null,
+    "heading_deg": null
+  },
+  "actual_w2": {
+    "x_mm": null,
+    "y_mm": null,
+    "heading_deg": null
+  },
+  "encoder_test_mm": null,
+  "physical_test_mm": null,
+  "mounts": {
+    "left": {
+      "forward_mm": null,
+      "left_mm": null,
+      "angle_deg": 32
+    },
+    "front": {
+      "forward_mm": null,
+      "left_mm": null,
+      "angle_deg": 0
+    },
+    "right": {
+      "forward_mm": null,
+      "left_mm": null,
+      "angle_deg": -32
+    }
+  }
+}
