@@ -120,7 +120,7 @@ Xe_do_duong_STM32_R17/
 │   └── logs/                     # Các phiên thực nghiệm CSV
 ├── Debug/                         # Sản phẩm build đã lưu
 └── HUONG_DAN_R17.md               # Hướng dẫn nạp và thử trên xe
-
+```
 ### 7. Build và nạp firmware
 **Yêu cầu:** STM32CubeIDE có toolchain ARM, ST-LINK và kết nối SWD tới board STM32F103C8T6.
 1. Clone repository hoặc tải ZIP và giải nén.
